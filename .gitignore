@@ -27,3 +27,9 @@ ui_*.h
 .vscode/
 .idea/
 *.swp
+
+# Claude / planning docs (local only, not tracked)
+CLAUDE.md
+.claude/
+PLAN.md
+docs/
