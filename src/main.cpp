@@ -16,7 +16,7 @@ int main(int argc, char* argv[])
 
     Screenshot object {"hello/path", QDateTime::currentDateTime(), ScreenshotState::Appearing };
 
-    qDebug() << "path: " << object.path << "state: " << object.state;
+    qDebug() << "path: " << object.path << "state: " << stateName(object.state);
 
     return app.exec();
 }
