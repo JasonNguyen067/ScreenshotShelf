@@ -1,5 +1,7 @@
+#include "Screenshot.hpp"
 #include <QApplication>
 #include <QLabel>
+#include <QDebug>
 
 int main(int argc, char* argv[])
 {
@@ -11,6 +13,10 @@ int main(int argc, char* argv[])
     QLabel label("ScreenshotShelf is running");
     label.resize(320, 100);
     label.show();
+
+    Screenshot object {"hello/path", QDateTime::currentDateTime(), ScreenshotState::Appearing };
+
+    qDebug() << "path: " << object.path << "state: " << object.state;
 
     return app.exec();
 }
