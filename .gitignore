@@ -1,0 +1,29 @@
+# Build directories
+build/
+build-*/
+cmake-build-*/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+
+# Qt
+*.moc
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.qmlc
+.qmake.stash
+
+# macOS
+.DS_Store
+*.app/
+*.dSYM/
+
+# Editors
+.vscode/
+.idea/
+*.swp
