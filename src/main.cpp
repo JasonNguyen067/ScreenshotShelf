@@ -8,11 +8,12 @@ int main(int argc, char* argv[]) {
 
     QApplication app(argc, argv);
 
-    const QString screenshotFolder = 
-        QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
 
     QApplication::setOrganizationName("YourName");
     QApplication::setApplicationName("ScreenshotShelf");
+
+    const QString screenshotFolder = 
+        QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
 
     QLabel label("ScreenshotShelf is running");
     label.resize(320, 100);
