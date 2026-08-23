@@ -29,8 +29,7 @@ void ScreenshotWatcher::rescan() {
         }
 
         knownFiles_.insert(name);
-
-        
+        emit screenshotFound(dir.filePath(name));
     }
 }
 
