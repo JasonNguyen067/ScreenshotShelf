@@ -3,6 +3,7 @@
 #include <QLabel>
 #include <QDebug>
 #include <QStandardPaths>
+#include "ScreenshotWatcher.hpp"
 
 int main(int argc, char* argv[]) {
 
@@ -14,6 +15,13 @@ int main(int argc, char* argv[]) {
 
     const QString screenshotFolder = 
         QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
+
+    ScreenshotWatcher watcher(screenshotFolder);
+
+    QObject::connect(&watcher, &ScreenshotWatcher::screenshotFound, 
+                [](const QString& path) {
+                    qDebug() << "new screenshot:" << path;
+                });
 
     QLabel label("ScreenshotShelf is running");
     label.resize(320, 100);
