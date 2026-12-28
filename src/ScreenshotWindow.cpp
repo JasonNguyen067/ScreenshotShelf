@@ -16,5 +16,16 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, QWidget* parent)
 
     auto* label = new QLabel(this);
 
-    label->setPixmap(QPixmap::fromImage(image).scaled(300, 300, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    const qreal ratio = devicePixelRatioF();
+    const int size = qRound(300 * ratio);
+
+    QPixmap pixmap = QPixmap::fromImage(image).scaled(
+        size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    pixmap.setDevicePixelRatio(ratio);
+
+    label->setPixmap(pixmap);
+
+    label->adjustSize();
+    adjustSize();
+
 }

@@ -6,12 +6,16 @@
 #include "ScreenshotWatcher.hpp"
 #include <QImage>
 #include <QTimer>
+#include "ScreenshotWindow.hpp"
 
 void tryLoad(const QString& path, int attempt) {
     QImage image(path);
 
     if (!image.isNull()) {
         qDebug() << "loaded:" << image.size() << "on attempt" << attempt;
+        auto* window = new ScreenshotWindow(image);
+        window->show();
+
         return;
     }
 
