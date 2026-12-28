@@ -9,4 +9,5 @@ public:
         const QImage& image,
         QWidget* parent = nullptr
     );
+    ~ScreenshotWindow() override;
 };

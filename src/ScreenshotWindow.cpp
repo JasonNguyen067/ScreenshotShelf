@@ -2,6 +2,8 @@
 #include <QGuiApplication>
 #include <QScreen>
 #include <QLabel>
+#include <QTimer>
+#include <QDebug>
 
 ScreenshotWindow::ScreenshotWindow(const QImage& image, QWidget* parent) 
     : QWidget(parent)
@@ -15,6 +17,7 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, QWidget* parent)
 
     setAttribute(Qt::WA_ShowWithoutActivating);
     setAttribute(Qt::WA_MacAlwaysShowToolWindow);
+    setAttribute(Qt::WA_DeleteOnClose);
 
     auto* label = new QLabel(this);
 
@@ -26,6 +29,7 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, QWidget* parent)
     pixmap.setDevicePixelRatio(ratio);
 
     label->setPixmap(pixmap);
+    QTimer::singleShot(std::chrono::seconds{10}, this, &QWidget::close);
 
     label->adjustSize();
     adjustSize();
@@ -44,3 +48,8 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, QWidget* parent)
     move(x, y);
 
 }
+
+ScreenshotWindow::~ScreenshotWindow() {
+    qDebug() << "window destroyed";
+}
+
