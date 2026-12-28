@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QStandardPaths>
 #include "ScreenshotWatcher.hpp"
+#include <QImage>
 
 int main(int argc, char* argv[]) {
 
@@ -21,6 +22,15 @@ int main(int argc, char* argv[]) {
     QObject::connect(&watcher, &ScreenshotWatcher::screenshotFound, 
                 [](const QString& path) {
                     qDebug() << "new screenshot:" << path;
+
+                    QImage image(path);
+
+                    if (image.isNull()) {
+                        qDebug() << "failed to load:" << path;
+                        return;
+                    }
+
+                    qDebug() << "loaded:" << image.size();
                 });
 
     QLabel label("ScreenshotShelf is running");
