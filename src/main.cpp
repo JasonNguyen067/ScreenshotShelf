@@ -5,6 +5,27 @@
 #include <QStandardPaths>
 #include "ScreenshotWatcher.hpp"
 #include <QImage>
+#include <QTimer>
+
+void tryLoad(const QString& path, int attempt) {
+    QImage image(path);
+
+    if (!image.isNull()) {
+        qDebug() << "loaded:" << image.size() << "on attempt" << attempt;
+        return;
+    }
+
+    qDebug() << "failed to load:" << path << "attempt" << attempt;
+
+    if (attempt >= 5) {
+        qWarning() << "giving up on" << path << "after" << attempt << "attempts";
+        return;
+    }
+
+    QTimer::singleShot(std::chrono::milliseconds{50}, [path, attempt] {
+        tryLoad(path, attempt + 1);
+    });
+}
 
 int main(int argc, char* argv[]) {
 
@@ -22,15 +43,7 @@ int main(int argc, char* argv[]) {
     QObject::connect(&watcher, &ScreenshotWatcher::screenshotFound, 
                 [](const QString& path) {
                     qDebug() << "new screenshot:" << path;
-
-                    QImage image(path);
-
-                    if (image.isNull()) {
-                        qDebug() << "failed to load:" << path;
-                        return;
-                    }
-
-                    qDebug() << "loaded:" << image.size();
+                    tryLoad(path, 1);
                 });
 
     QLabel label("ScreenshotShelf is running");
