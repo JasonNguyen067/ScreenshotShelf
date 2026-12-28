@@ -8,6 +8,9 @@
 #include <QTimer>
 #include "ScreenshotWindow.hpp"
 
+constexpr int kMaxLoadAttempts = 5;
+constexpr auto kRetryDelay = std::chrono::milliseconds{50};
+
 void tryLoad(const QString& path, int attempt) {
     QImage image(path);
 
@@ -21,12 +24,12 @@ void tryLoad(const QString& path, int attempt) {
 
     qDebug() << "failed to load:" << path << "attempt" << attempt;
 
-    if (attempt >= 5) {
+    if (attempt >= kMaxLoadAttempts) {
         qWarning() << "giving up on" << path << "after" << attempt << "attempts";
         return;
     }
 
-    QTimer::singleShot(std::chrono::milliseconds{50}, [path, attempt] {
+    QTimer::singleShot(kRetryDelay, [path, attempt] {
         tryLoad(path, attempt + 1);
     });
 }
