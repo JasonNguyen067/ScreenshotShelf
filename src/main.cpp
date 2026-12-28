@@ -7,16 +7,17 @@
 #include <QImage>
 #include <QTimer>
 #include "ScreenshotWindow.hpp"
+#include "config/AppConfig.hpp"
 
 constexpr int kMaxLoadAttempts = 5;
 constexpr auto kRetryDelay = std::chrono::milliseconds{50};
 
-void tryLoad(const QString& path, int attempt) {
+void tryLoad(const QString& path, int attempt, const AppConfig& config) {
     QImage image(path);
 
     if (!image.isNull()) {
         qDebug() << "loaded:" << image.size() << "on attempt" << attempt;
-        auto* window = new ScreenshotWindow(image);
+        auto* window = new ScreenshotWindow(image, config);
         window->show();
 
         return;
@@ -29,8 +30,8 @@ void tryLoad(const QString& path, int attempt) {
         return;
     }
 
-    QTimer::singleShot(kRetryDelay, [path, attempt] {
-        tryLoad(path, attempt + 1);
+    QTimer::singleShot(kRetryDelay, [path, attempt, &config] {
+        tryLoad(path, attempt + 1, config);
     });
 }
 
@@ -45,12 +46,14 @@ int main(int argc, char* argv[]) {
     const QString screenshotFolder = 
         QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
 
+    AppConfig config;
+
     ScreenshotWatcher watcher(screenshotFolder);
 
     QObject::connect(&watcher, &ScreenshotWatcher::screenshotFound, 
-                [](const QString& path) {
+                [&config](const QString& path) {
                     qDebug() << "new screenshot:" << path;
-                    tryLoad(path, 1);
+                    tryLoad(path, 1, config);
                 });
 
     QLabel label("ScreenshotShelf is running");

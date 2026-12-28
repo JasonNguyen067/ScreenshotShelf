@@ -5,7 +5,7 @@
 #include <QTimer>
 #include <QDebug>
 
-ScreenshotWindow::ScreenshotWindow(const QImage& image, QWidget* parent) 
+ScreenshotWindow::ScreenshotWindow(const QImage& image, const AppConfig& config, QWidget* parent) 
     : QWidget(parent)
 {
     setWindowFlags(
@@ -22,14 +22,14 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, QWidget* parent)
     auto* label = new QLabel(this);
 
     const qreal ratio = devicePixelRatioF();
-    const int size = qRound(300 * ratio);
+    const int size = qRound(config.cardSize * ratio);
 
     QPixmap pixmap = QPixmap::fromImage(image).scaled(
         size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     pixmap.setDevicePixelRatio(ratio);
 
     label->setPixmap(pixmap);
-    QTimer::singleShot(std::chrono::seconds{10}, this, &QWidget::close);
+    QTimer::singleShot(config.lifetime, this, &QWidget::close);
 
     label->adjustSize();
     adjustSize();
@@ -40,7 +40,7 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, QWidget* parent)
     }
 
     const QRect area = screen->availableGeometry();
-    const int margin = 20;
+    const int margin = config.margin;
 
     const int x = area.right() - width() - margin + 1;
     const int y = area.bottom() - height() - margin + 1;
