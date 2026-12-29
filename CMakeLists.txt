@@ -23,6 +23,7 @@ qt_add_executable(ScreenshotShelf MACOSX_BUNDLE
     src/main.cpp
     src/ScreenshotWatcher.cpp
     src/ScreenshotWindow.cpp
+    src/config/ConfigStore.cpp
 )
 
 target_link_libraries(ScreenshotShelf PRIVATE

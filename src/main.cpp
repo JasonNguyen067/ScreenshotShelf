@@ -8,6 +8,7 @@
 #include <QTimer>
 #include "ScreenshotWindow.hpp"
 #include "config/AppConfig.hpp"
+#include "config/ConfigStore.hpp"
 
 constexpr int kMaxLoadAttempts = 5;
 constexpr auto kRetryDelay = std::chrono::milliseconds{50};
@@ -46,7 +47,8 @@ int main(int argc, char* argv[]) {
     const QString screenshotFolder = 
         QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
 
-    AppConfig config;
+    const ConfigStore store;
+    AppConfig config = store.load();
 
     ScreenshotWatcher watcher(screenshotFolder);
 
