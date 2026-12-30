@@ -1,5 +1,6 @@
 #include "ui/SettingsWindow.hpp"
 
+#include <QComboBox>
 #include <QFormLayout>
 #include <QSpinBox>
 
@@ -26,10 +27,17 @@ SettingsWindow::SettingsWindow(AppConfig& config, const ConfigStore& store, QWid
     margin->setSuffix(" pt");
     margin->setValue(config_.margin);
 
+    auto* placement = new QComboBox(this);
+    placement->addItem("Bottom Right", toInt(Placement::BottomRight));
+    placement->addItem("Top Right", toInt(Placement::TopRight));
+    placement->addItem("Center", toInt(Placement::Center));
+    placement->setCurrentIndex(placement->findData(toInt(config_.placement)));
+
     auto* form = new QFormLayout(this);
     form->addRow("Lifetime", lifetime);
     form->addRow("Card size", cardSize);
     form->addRow("Margin", margin);
+    form->addRow("Placement", placement);
 
     connect(lifetime, &QSpinBox::valueChanged, this, [this](int seconds) {
         config_.lifetime = std::chrono::seconds{seconds};
@@ -41,6 +49,10 @@ SettingsWindow::SettingsWindow(AppConfig& config, const ConfigStore& store, QWid
     });
     connect(margin, &QSpinBox::valueChanged, this, [this](int points) {
         config_.margin = points;
+        store_.save(config_);
+    });
+    connect(placement, &QComboBox::currentIndexChanged, this, [this, placement](int index) {
+        config_.placement = placementFromInt(placement->itemData(index).toInt(), config_.placement);
         store_.save(config_);
     });
 }
