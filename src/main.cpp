@@ -1,6 +1,4 @@
-#include "Screenshot.hpp"
 #include <QApplication>
-#include <QDebug>
 #include <QStandardPaths>
 #include "ScreenshotWatcher.hpp"
 #include "config/AppConfig.hpp"
@@ -30,11 +28,6 @@ int main(int argc, char* argv[]) {
 
     SettingsWindow settings(config, store);
     settings.show();
-
-    Screenshot object{"hello/path", QDateTime::currentDateTime(), ScreenshotState::Appearing };
-
-    qDebug() << "path: " << object.path << "state: " << stateName(object.state);
-    qDebug() << "Folder" << screenshotFolder;
 
     return app.exec();
 }
