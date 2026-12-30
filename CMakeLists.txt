@@ -26,6 +26,7 @@ qt_add_executable(ScreenshotShelf MACOSX_BUNDLE
     src/config/ConfigStore.cpp
     src/ui/SettingsWindow.cpp
     src/manager/ScreenshotManager.cpp
+    src/layout/LayoutEngine.cpp
 )
 
 target_include_directories(ScreenshotShelf PRIVATE src)

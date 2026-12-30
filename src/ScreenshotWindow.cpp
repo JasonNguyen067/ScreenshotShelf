@@ -5,6 +5,8 @@
 #include <QTimer>
 #include <QDebug>
 
+#include "layout/LayoutEngine.hpp"
+
 ScreenshotWindow::ScreenshotWindow(const QImage& image, const AppConfig& config, QWidget* parent) 
     : QWidget(parent)
 {
@@ -22,10 +24,10 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, const AppConfig& config,
     auto* label = new QLabel(this);
 
     const qreal ratio = devicePixelRatioF();
-    const int size = qRound(config.cardSize * ratio);
+    const int pixels = qRound(config.cardSize * ratio);
 
     QPixmap pixmap = QPixmap::fromImage(image).scaled(
-        size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        pixels, pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     pixmap.setDevicePixelRatio(ratio);
 
     label->setPixmap(pixmap);
@@ -40,12 +42,7 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, const AppConfig& config,
     }
 
     const QRect area = screen->availableGeometry();
-    const int margin = config.margin;
-
-    const int x = area.right() - width() - margin + 1;
-    const int y = area.bottom() - height() - margin + 1;
-
-    move(x, y);
+    move(LayoutEngine{}.positionFor(area, size(), config.placement, config.margin));
 
 }
 
