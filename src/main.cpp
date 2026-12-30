@@ -1,6 +1,5 @@
 #include "Screenshot.hpp"
 #include <QApplication>
-#include <QLabel>
 #include <QDebug>
 #include <QStandardPaths>
 #include "ScreenshotWatcher.hpp"
@@ -9,6 +8,7 @@
 #include "ScreenshotWindow.hpp"
 #include "config/AppConfig.hpp"
 #include "config/ConfigStore.hpp"
+#include "ui/SettingsWindow.hpp"
 
 constexpr int kMaxLoadAttempts = 5;
 constexpr auto kRetryDelay = std::chrono::milliseconds{50};
@@ -58,9 +58,8 @@ int main(int argc, char* argv[]) {
                     tryLoad(path, 1, config);
                 });
 
-    QLabel label("ScreenshotShelf is running");
-    label.resize(320, 100);
-    label.show();
+    SettingsWindow settings(config, store);
+    settings.show();
 
     Screenshot object{"hello/path", QDateTime::currentDateTime(), ScreenshotState::Appearing };
 
