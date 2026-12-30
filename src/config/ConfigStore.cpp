@@ -22,17 +22,10 @@ AppConfig ConfigStore::load() const {
 
     config.lifetime = std::chrono::milliseconds{
         settings.value(kLifetimeMs, static_cast<qlonglong>(defaults.lifetime.count())).toLongLong()};
-    const int placement = settings.value(kPlacement, static_cast<int>(defaults.placement)).toInt();
-    const bool placementValid = 
-        placement >= static_cast<int>(Placement::TopRight) && 
-        placement <= static_cast<int>(Placement::Custom);
-    config.placement = placementValid ? static_cast<Placement>(placement) : defaults.placement;
-
-    const int stackMode = settings.value(kStackMode, static_cast<int>(defaults.stackMode)).toInt();
-    const bool stackModeValid =
-        stackMode >= static_cast<int>(StackMode::Vertical) &&
-        stackMode <= static_cast<int>(StackMode::Disabled);
-    config.stackMode = stackModeValid ? static_cast<StackMode>(stackMode) : defaults.stackMode;
+    config.placement = placementFromInt(
+        settings.value(kPlacement, toInt(defaults.placement)).toInt(), defaults.placement);
+    config.stackMode = stackModeFromInt(
+        settings.value(kStackMode, toInt(defaults.stackMode)).toInt(), defaults.stackMode);
     config.maxVisible = static_cast<std::size_t>(
         settings.value(kMaxVisible, static_cast<qulonglong>(defaults.maxVisible)).toULongLong());
     config.margin = settings.value(kMargin, defaults.margin).toInt();
@@ -47,8 +40,8 @@ void ConfigStore::save(const AppConfig& config) const {
     QSettings settings;
 
     settings.setValue(kLifetimeMs, static_cast<qlonglong>(config.lifetime.count()));
-    settings.setValue(kPlacement, static_cast<int>(config.placement));
-    settings.setValue(kStackMode, static_cast<int>(config.stackMode));
+    settings.setValue(kPlacement, toInt(config.placement));
+    settings.setValue(kStackMode, toInt(config.stackMode));
     settings.setValue(kMaxVisible, static_cast<qulonglong>(config.maxVisible));
     settings.setValue(kMargin, config.margin);
     settings.setValue(kStackSpacing, config.stackSpacing);
