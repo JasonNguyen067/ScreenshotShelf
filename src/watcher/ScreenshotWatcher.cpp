@@ -1,4 +1,4 @@
-#include "ScreenshotWatcher.hpp"
+#include "watcher/ScreenshotWatcher.hpp"
 #include <QDir>
 #include <QFile>
 #include <sys/xattr.h>

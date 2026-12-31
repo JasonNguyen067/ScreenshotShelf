@@ -4,7 +4,7 @@
 #include <QImage>
 #include <QTimer>
 
-#include "ScreenshotWindow.hpp"
+#include "ui/ScreenshotWindow.hpp"
 
 namespace {
 

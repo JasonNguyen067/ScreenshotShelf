@@ -1,4 +1,4 @@
-#include "ScreenshotWindow.hpp"
+#include "ui/ScreenshotWindow.hpp"
 #include <QGuiApplication>
 #include <QScreen>
 #include <QLabel>

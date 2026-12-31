@@ -1,4 +1,4 @@
-#include "ConfigStore.hpp"
+#include "config/ConfigStore.hpp"
 
 #include <QSettings>
 

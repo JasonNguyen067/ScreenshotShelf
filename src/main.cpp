@@ -1,6 +1,6 @@
 #include <QApplication>
 #include <QStandardPaths>
-#include "ScreenshotWatcher.hpp"
+#include "watcher/ScreenshotWatcher.hpp"
 #include "config/AppConfig.hpp"
 #include "config/ConfigStore.hpp"
 #include "manager/ScreenshotManager.hpp"
