@@ -1,13 +1,16 @@
 #include "ui/ScreenshotWindow.hpp"
 #include <QLabel>
+#include <QPushButton>
 #include <QTimer>
 #include <QDebug>
+#include <QCursor>
 
 ScreenshotWindow::ScreenshotWindow(const QImage& image, const AppConfig& config, QWidget* parent)
     : QWidget(parent)
 {
     configureWindow();
     showImage(image, config.cardSize);
+    addButtons();
     startLifetimeTimer(config.lifetime);
 }
 
@@ -44,11 +47,16 @@ void ScreenshotWindow::showImage(const QImage& image, int cardSize) {
 }
 
 void ScreenshotWindow::startLifetimeTimer(std::chrono::milliseconds lifetime) {
-    QTimer::singleShot(lifetime, this, [this] {
+    lifetimeTimer_.setSingleShot(true);
+    lifetimeTimer_.setInterval(lifetime);
+
+    connect(&lifetimeTimer_, &QTimer::timeout, this, [this] {
         if (state_ == ScreenshotState::Visible) {
             dismiss();
         }
     });
+
+    lifetimeTimer_.start();
 }
 
 // The only place state_ changes. Checks the rules first.
@@ -73,4 +81,63 @@ void ScreenshotWindow::dismiss() {
 void ScreenshotWindow::showEvent(QShowEvent* event) {
     QWidget::showEvent(event);
     transitionTo(ScreenshotState::Visible);
+}
+
+void ScreenshotWindow::pin() {
+    if (transitionTo(ScreenshotState::Pinned)) {
+        lifetimeTimer_.stop();
+        emit pinChanged();
+    }
+}
+
+void ScreenshotWindow::unpin() {
+    if (transitionTo(ScreenshotState::Visible)) {
+        lifetimeTimer_.start();
+        emit pinChanged();
+    }
+}
+
+bool ScreenshotWindow::isPinned() const {
+    return state_ == ScreenshotState::Pinned;
+}
+
+void ScreenshotWindow::addButtons() {
+    const int size = 24;
+    const int gap = 6;
+    const QString style = "background: rgba(0, 0, 0, 160); color: white; border-radius: 12px;";
+
+    closeButton_ = new QPushButton("✕", this);
+    closeButton_->hide();
+    closeButton_->setFixedSize(size, size);
+    closeButton_->move(width() - size - gap, gap);
+    closeButton_->setStyleSheet(style);
+
+    pinButton_ = new QPushButton("📌", this);
+    pinButton_->hide();
+    pinButton_->setFixedSize(size, size);
+    pinButton_->move(closeButton_->x() - size - gap, gap);
+    pinButton_->setStyleSheet(style);
+
+    connect(closeButton_, &QPushButton::clicked, this, [this] {
+        dismiss();
+    });
+
+    connect(pinButton_, &QPushButton::clicked, this, [this] {
+        if (isPinned()) {
+            unpin();
+        } else {
+            pin();
+        }
+    });
+
+    connect(&hoverTimer_, &QTimer::timeout, this, &ScreenshotWindow::updateHover);
+    hoverTimer_.start(100);
+}
+
+// macOS only sends enterEvent and leaveEvent to the active app, and another app is
+// usually active when a card appears. So check the mouse position ourselves.
+void ScreenshotWindow::updateHover() {
+    const bool hovering = frameGeometry().contains(QCursor::pos());
+    closeButton_->setVisible(hovering);
+    pinButton_->setVisible(hovering || isPinned());
 }
