@@ -2,6 +2,9 @@
 
 #include <QImage>
 #include <QWidget>
+
+#include <chrono>
+
 #include "config/AppConfig.hpp"
 #include "model/Screenshot.hpp"
 
@@ -20,6 +23,9 @@ protected:
     void showEvent(QShowEvent* event) override;
 
 private:
+    void configureWindow();
+    void showImage(const QImage& image, int cardSize);
+    void startLifetimeTimer(std::chrono::milliseconds lifetime);
     bool transitionTo(ScreenshotState next);
 
     ScreenshotState state_{ScreenshotState::Appearing};
