@@ -39,6 +39,7 @@ private:
     void addButtons();
     void updateHover();
     void startLifetimeTimer(std::chrono::milliseconds lifetime);
+    void startCountdown();
     bool transitionTo(ScreenshotState next);
 
     ScreenshotState state_{ScreenshotState::Appearing};

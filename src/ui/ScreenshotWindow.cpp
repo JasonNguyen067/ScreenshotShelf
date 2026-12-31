@@ -56,7 +56,7 @@ void ScreenshotWindow::startLifetimeTimer(std::chrono::milliseconds lifetime) {
         }
     });
 
-    lifetimeTimer_.start();
+    startCountdown();
 }
 
 // The only place state_ changes. Checks the rules first.
@@ -92,7 +92,7 @@ void ScreenshotWindow::pin() {
 
 void ScreenshotWindow::unpin() {
     if (transitionTo(ScreenshotState::Visible)) {
-        lifetimeTimer_.start();
+        startCountdown();
         emit pinChanged();
     }
 }
@@ -140,4 +140,11 @@ void ScreenshotWindow::updateHover() {
     const bool hovering = frameGeometry().contains(QCursor::pos());
     closeButton_->setVisible(hovering);
     pinButton_->setVisible(hovering || isPinned());
+}
+
+// A lifetime of 0 means never. A QTimer set to 0 would go off straight away.
+void ScreenshotWindow::startCountdown() {
+    if (lifetimeTimer_.interval() > 0) {
+        lifetimeTimer_.start();
+    }
 }

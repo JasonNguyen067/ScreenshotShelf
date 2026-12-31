@@ -25,7 +25,8 @@ SettingsWindow::SettingsWindow(AppConfig& config, const ConfigStore& store, QWid
     setWindowTitle("ScreenshotShelf Settings");
 
     auto* lifetime = new QSpinBox(this);
-    lifetime->setRange(1, 600);
+    lifetime->setRange(0, 600);
+    lifetime->setSpecialValueText("Never");  // shown at 0
     lifetime->setSuffix(" s");
     lifetime->setValue(static_cast<int>(
         std::chrono::duration_cast<std::chrono::seconds>(config_.lifetime).count()));
