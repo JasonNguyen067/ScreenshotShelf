@@ -1,11 +1,7 @@
 #include "ui/ScreenshotWindow.hpp"
-#include <QGuiApplication>
-#include <QScreen>
 #include <QLabel>
 #include <QTimer>
 #include <QDebug>
-
-#include "layout/LayoutEngine.hpp"
 
 ScreenshotWindow::ScreenshotWindow(const QImage& image, const AppConfig& config, QWidget* parent) 
     : QWidget(parent)
@@ -35,15 +31,6 @@ ScreenshotWindow::ScreenshotWindow(const QImage& image, const AppConfig& config,
 
     label->adjustSize();
     adjustSize();
-
-    QScreen* screen = QGuiApplication::primaryScreen();
-    if (screen == nullptr) {
-        return;
-    }
-
-    const QRect area = screen->availableGeometry();
-    move(LayoutEngine{}.positionFor(area, size(), config.placement, config.margin));
-
 }
 
 ScreenshotWindow::~ScreenshotWindow() {
