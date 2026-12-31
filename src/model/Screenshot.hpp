@@ -6,6 +6,7 @@ enum class ScreenshotState {
     Appearing,
     Visible,
     Pinned,
+    Dragging,
     Dismissing
 };
 
@@ -14,6 +15,7 @@ constexpr const char* stateName(ScreenshotState s) {
         case ScreenshotState::Appearing: return "Appearing";
         case ScreenshotState::Visible: return "Visible";
         case ScreenshotState::Pinned: return "Pinned";
+        case ScreenshotState::Dragging: return "Dragging";
         case ScreenshotState::Dismissing: return "Dismissing";
     }
 
@@ -32,11 +34,13 @@ constexpr bool canTransition(ScreenshotState from, ScreenshotState to) {
     case ScreenshotState::Appearing:
         return to == ScreenshotState::Visible || to == ScreenshotState::Dismissing;
     case ScreenshotState::Visible:
-        return to == ScreenshotState::Pinned || to == ScreenshotState::Dismissing;
+        return to == ScreenshotState::Pinned || to == ScreenshotState::Dragging || to == ScreenshotState::Dismissing;
     case ScreenshotState::Pinned:
-        return to == ScreenshotState::Visible || to == ScreenshotState::Dismissing;
+        return to == ScreenshotState::Visible || to == ScreenshotState::Dragging || to == ScreenshotState::Dismissing;
     case ScreenshotState::Dismissing:
         return false;
+    case ScreenshotState::Dragging:
+        return to == ScreenshotState::Visible || to == ScreenshotState::Pinned || to == ScreenshotState::Dismissing;
     }
 
     return false;
