@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPoint>
 #include <QString>
 
 #include <vector>
@@ -21,7 +22,9 @@ public slots:
 private:
     void tryLoad(const QString& path, int attempt);
     void relayout();
-    void closeOldest();
+    std::vector<ScreenshotWindow*> cardsFromCorner() const;
+    std::vector<QPoint> stackPositions(const std::vector<ScreenshotWindow*>& order) const;
+    bool closeOldestUnpinned();
 
     const AppConfig& config_;
     std::vector<ScreenshotWindow*> cards_;  // oldest first
