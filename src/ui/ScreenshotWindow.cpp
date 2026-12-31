@@ -1,4 +1,5 @@
 #include "ui/ScreenshotWindow.hpp"
+#include "macos/NativeWindow.hpp"
 #include <QLabel>
 #include <QPushButton>
 #include <QTimer>
@@ -29,6 +30,8 @@ void ScreenshotWindow::configureWindow() {
     setAttribute(Qt::WA_ShowWithoutActivating);
     setAttribute(Qt::WA_MacAlwaysShowToolWindow);
     setAttribute(Qt::WA_DeleteOnClose);
+
+    macos::makeNonActivating(*this);
 }
 
 void ScreenshotWindow::showImage(const QImage& image, int cardSize) {

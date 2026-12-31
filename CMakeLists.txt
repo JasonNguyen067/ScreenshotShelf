@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.21)
 
 project(ScreenshotShelf
     VERSION 0.1.0
-    LANGUAGES CXX
+    LANGUAGES CXX OBJCXX
 )
 
 set(CMAKE_CXX_STANDARD 20)
@@ -28,6 +28,7 @@ qt_add_executable(ScreenshotShelf MACOSX_BUNDLE
     src/ui/SettingsWindow.cpp
     src/manager/ScreenshotManager.cpp
     src/layout/LayoutEngine.cpp
+    src/macos/NativeWindow.mm
 )
 
 target_include_directories(ScreenshotShelf PRIVATE src)
@@ -36,6 +37,7 @@ target_link_libraries(ScreenshotShelf PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
+    "-framework AppKit"
 )
 
 target_compile_options(ScreenshotShelf PRIVATE

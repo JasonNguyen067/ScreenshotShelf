@@ -1,4 +1,5 @@
 #include "ui/MessageWindow.hpp"
+#include "macos/NativeWindow.hpp"
 
 #include <QGuiApplication>
 #include <QLabel>
@@ -21,6 +22,8 @@ MessageWindow::MessageWindow(const QString& text, QWidget* parent)
     setAttribute(Qt::WA_MacAlwaysShowToolWindow);
     setAttribute(Qt::WA_TranslucentBackground);
     setAttribute(Qt::WA_DeleteOnClose);
+
+    macos::makeNonActivating(*this);
 
     auto* label = new QLabel(text, this);
     label->setAlignment(Qt::AlignCenter);
