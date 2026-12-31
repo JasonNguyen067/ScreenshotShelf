@@ -23,6 +23,7 @@ qt_add_executable(ScreenshotShelf MACOSX_BUNDLE
     src/main.cpp
     src/watcher/ScreenshotWatcher.cpp
     src/ui/ScreenshotWindow.cpp
+    src/ui/MessageWindow.cpp
     src/config/ConfigStore.cpp
     src/ui/SettingsWindow.cpp
     src/manager/ScreenshotManager.cpp

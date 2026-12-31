@@ -2,12 +2,14 @@
 
 #include <QObject>
 #include <QPoint>
+#include <QPointer>
 #include <QString>
 
 #include <vector>
 
 #include "config/AppConfig.hpp"
 
+class MessageWindow;
 class ScreenshotWindow;
 
 class ScreenshotManager final : public QObject {
@@ -25,7 +27,9 @@ private:
     std::vector<ScreenshotWindow*> cardsFromCorner() const;
     std::vector<QPoint> stackPositions(const std::vector<ScreenshotWindow*>& order) const;
     bool closeOldestUnpinned();
+    void showNoRoomMessage();
 
     const AppConfig& config_;
     std::vector<ScreenshotWindow*> cards_;  // oldest first
+    QPointer<MessageWindow> message_;  // null when no message is showing
 };

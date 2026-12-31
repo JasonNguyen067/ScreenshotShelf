@@ -9,6 +9,7 @@
 #include <algorithm>
 
 #include "layout/LayoutEngine.hpp"
+#include "ui/MessageWindow.hpp"
 #include "ui/ScreenshotWindow.hpp"
 
 namespace {
@@ -50,7 +51,7 @@ void ScreenshotManager::tryLoad(const QString& path, int attempt) {
 
         // The new card is the one that gets closed when all the others are pinned.
         if (std::find(cards_.begin(), cards_.end(), window) == cards_.end()) {
-            qWarning() << "no room for a card, everything on screen is pinned";
+            showNoRoomMessage();
             return;
         }
 
@@ -132,4 +133,13 @@ bool ScreenshotManager::closeOldestUnpinned() {
         }
     }
     return false;
+}
+
+void ScreenshotManager::showNoRoomMessage() {
+    if (message_ != nullptr) {
+        return;
+    }
+
+    message_ = new MessageWindow("No room for another card.\nYour screenshot was saved. Unpin a card to make space.");
+    message_->show();
 }
