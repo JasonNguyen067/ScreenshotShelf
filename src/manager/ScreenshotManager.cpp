@@ -35,7 +35,7 @@ void ScreenshotManager::tryLoad(const QString& path, int attempt) {
 
     if (!image.isNull()) {
         qDebug() << "loaded:" << image.size() << "on attempt" << attempt;
-        auto* window = new ScreenshotWindow(image, config_);
+        auto* window = new ScreenshotWindow(path, image, config_);
 
         cards_.push_back(window);
         connect(window, &QObject::destroyed, this, [this, window] {
@@ -121,11 +121,11 @@ std::vector<QPoint> ScreenshotManager::stackPositions(const std::vector<Screensh
     return LayoutEngine{}.layoutStack(screen->availableGeometry(), sizes, config_);
 }
 
-// Returns false if every card is pinned, so there was nothing to close.
+// Returns false if there was nothing to close. Skips pinned cards and one being dragged.
 bool ScreenshotManager::closeOldestUnpinned() {
     for (std::size_t i = 0; i < cards_.size(); ++i) {
         ScreenshotWindow* card = cards_[i];
-        if (!card->isPinned()) {
+        if (!card->isPinned() && !card->isDragging()) {
             // dismiss() only schedules the deletion, so take the card off the list here.
             std::erase(cards_, card);
             card->dismiss();

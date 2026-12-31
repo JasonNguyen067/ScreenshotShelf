@@ -1,6 +1,9 @@
 #pragma once
 
 #include <QImage>
+#include <QPixmap>
+#include <QPoint>
+#include <QString>
 #include <QWidget>
 #include <QTimer>
 
@@ -16,6 +19,7 @@ class ScreenshotWindow final : public QWidget {
 
 public:
     explicit ScreenshotWindow(
+        const QString& path,
         const QImage& image,
         const AppConfig& config,
         QWidget* parent = nullptr
@@ -26,12 +30,15 @@ public:
     void pin();
     void unpin();
     bool isPinned() const;
+    bool isDragging() const;
 
 signals:
     void pinChanged();
 
 protected:
     void showEvent(QShowEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void mouseMoveEvent(QMouseEvent* event) override;
 
 private:
     void configureWindow();
@@ -40,9 +47,15 @@ private:
     void updateHover();
     void startLifetimeTimer(std::chrono::milliseconds lifetime);
     void startCountdown();
+    void startDrag();
+    void finishDrag(bool accepted, ScreenshotState before, std::chrono::milliseconds remaining);
     bool transitionTo(ScreenshotState next);
 
     ScreenshotState state_{ScreenshotState::Appearing};
+    QString path_;
+    QPixmap pixmap_;
+    QPoint pressPosition_;
+    std::chrono::milliseconds lifetime_{0};
     QTimer lifetimeTimer_;
     QTimer hoverTimer_;
     QPushButton* closeButton_{nullptr};

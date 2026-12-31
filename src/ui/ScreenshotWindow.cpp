@@ -1,13 +1,20 @@
 #include "ui/ScreenshotWindow.hpp"
+#include "macos/FileDrag.hpp"
 #include "macos/NativeWindow.hpp"
+#include <QApplication>
 #include <QLabel>
+#include <QMouseEvent>
+#include <QPointer>
 #include <QPushButton>
 #include <QTimer>
 #include <QDebug>
 #include <QCursor>
 
-ScreenshotWindow::ScreenshotWindow(const QImage& image, const AppConfig& config, QWidget* parent)
+#include <algorithm>
+
+ScreenshotWindow::ScreenshotWindow(const QString& path, const QImage& image, const AppConfig& config, QWidget* parent)
     : QWidget(parent)
+    , path_(path)
 {
     configureWindow();
     showImage(image, config.cardSize);
@@ -44,6 +51,7 @@ void ScreenshotWindow::showImage(const QImage& image, int cardSize) {
         pixels, pixels, Qt::KeepAspectRatio, Qt::SmoothTransformation);
     pixmap.setDevicePixelRatio(ratio);
 
+    pixmap_ = pixmap;
     label->setPixmap(pixmap);
     label->adjustSize();
     adjustSize();
@@ -51,7 +59,7 @@ void ScreenshotWindow::showImage(const QImage& image, int cardSize) {
 
 void ScreenshotWindow::startLifetimeTimer(std::chrono::milliseconds lifetime) {
     lifetimeTimer_.setSingleShot(true);
-    lifetimeTimer_.setInterval(lifetime);
+    lifetime_ = lifetime;
 
     connect(&lifetimeTimer_, &QTimer::timeout, this, [this] {
         if (state_ == ScreenshotState::Visible) {
@@ -104,6 +112,10 @@ bool ScreenshotWindow::isPinned() const {
     return state_ == ScreenshotState::Pinned;
 }
 
+bool ScreenshotWindow::isDragging() const {
+    return state_ == ScreenshotState::Dragging;
+}
+
 void ScreenshotWindow::addButtons() {
     const int size = 24;
     const int gap = 6;
@@ -147,7 +159,56 @@ void ScreenshotWindow::updateHover() {
 
 // A lifetime of 0 means never. A QTimer set to 0 would go off straight away.
 void ScreenshotWindow::startCountdown() {
-    if (lifetimeTimer_.interval() > 0) {
-        lifetimeTimer_.start();
+    if (lifetime_.count() > 0) {
+        lifetimeTimer_.start(lifetime_);
+    }
+}
+
+// Remember where the mouse went down, to tell a drag from a click.
+void ScreenshotWindow::mousePressEvent(QMouseEvent* event) {
+    pressPosition_ = event->pos();
+}
+
+// Qt calls this while the mouse moves with a button held down.
+void ScreenshotWindow::mouseMoveEvent(QMouseEvent* event) {
+    const QPoint moved = event->pos() - pressPosition_;
+    if (moved.manhattanLength() < QApplication::startDragDistance()) {
+        return;
+    }
+
+    startDrag();
+}
+
+void ScreenshotWindow::startDrag() {
+    const ScreenshotState before = state_;
+    const std::chrono::milliseconds remaining = lifetimeTimer_.remainingTimeAsDuration();
+
+    if (!transitionTo(ScreenshotState::Dragging)) {
+        return;
+    }
+    lifetimeTimer_.stop();
+
+    // This waits here until the mouse is released, while the app keeps running.
+    const QPointer<ScreenshotWindow> self(this);
+    const bool accepted = macos::dragFile(*this, path_, pixmap_);
+    if (self == nullptr) {
+        return;
+    }
+
+    finishDrag(accepted, before, remaining);
+}
+
+void ScreenshotWindow::finishDrag(bool accepted, ScreenshotState before, std::chrono::milliseconds remaining) {
+    if (accepted) {
+        dismiss();
+        return;
+    }
+
+    // Missed: go back to being visible or pinned.
+    transitionTo(before);
+
+    // A visible card carries on with the time it had left, but at least 3 seconds.
+    if (before == ScreenshotState::Visible && lifetime_.count() > 0) {
+        lifetimeTimer_.start(std::max(remaining, std::chrono::milliseconds{3000}));
     }
 }
