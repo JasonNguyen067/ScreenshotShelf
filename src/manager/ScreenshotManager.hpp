@@ -3,7 +3,11 @@
 #include <QObject>
 #include <QString>
 
+#include <vector>
+
 #include "config/AppConfig.hpp"
+
+class ScreenshotWindow;
 
 class ScreenshotManager final : public QObject {
     Q_OBJECT
@@ -16,6 +20,9 @@ public slots:
 
 private:
     void tryLoad(const QString& path, int attempt);
+    void relayout();
+    void closeOldest();
 
     const AppConfig& config_;
+    std::vector<ScreenshotWindow*> cards_;  // oldest first
 };
