@@ -88,8 +88,8 @@ void ScreenshotManager::relayout() {
 }
 
 void ScreenshotManager::closeOldest() {
-    // close() only schedules the deletion, so take the card off the list here.
+    // dismiss() only schedules the deletion, so take the card off the list here.
     ScreenshotWindow* oldest = cards_.front();
     cards_.erase(cards_.begin());
-    oldest->close();
+    oldest->dismiss();
 }

@@ -3,6 +3,7 @@
 #include <QImage>
 #include <QWidget>
 #include "config/AppConfig.hpp"
+#include "model/Screenshot.hpp"
 
 class ScreenshotWindow final : public QWidget {
 public:
@@ -12,4 +13,14 @@ public:
         QWidget* parent = nullptr
     );
     ~ScreenshotWindow() override;
+
+    void dismiss();
+
+protected:
+    void showEvent(QShowEvent* event) override;
+
+private:
+    bool transitionTo(ScreenshotState next);
+
+    ScreenshotState state_{ScreenshotState::Appearing};
 };
