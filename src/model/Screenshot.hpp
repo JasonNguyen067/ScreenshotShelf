@@ -26,3 +26,18 @@ struct Screenshot {
     ScreenshotState state {ScreenshotState::Appearing};
 };
 
+
+constexpr bool canTransition(ScreenshotState from, ScreenshotState to) {
+    switch (from) {
+    case ScreenshotState::Appearing:
+        return to == ScreenshotState::Visible || to == ScreenshotState::Dismissing;
+    case ScreenshotState::Visible:
+        return to == ScreenshotState::Pinned || to == ScreenshotState::Dismissing;
+    case ScreenshotState::Pinned:
+        return to == ScreenshotState::Visible || to == ScreenshotState::Dismissing;
+    case ScreenshotState::Dismissing:
+        return false;
+    }
+
+    return false;
+}
