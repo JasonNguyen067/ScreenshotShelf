@@ -8,6 +8,7 @@
 
 #include <algorithm>
 
+#include "animation/AnimationEngine.hpp"
 #include "layout/LayoutEngine.hpp"
 #include "ui/MessageWindow.hpp"
 #include "ui/ScreenshotWindow.hpp"
@@ -85,7 +86,12 @@ void ScreenshotManager::relayout() {
     }
 
     for (std::size_t i = 0; i < positions.size(); ++i) {
-        order[i]->move(positions[i]);
+        // A new card isn't on screen yet, so there's nowhere to slide from.
+        if (order[i]->isVisible()) {
+            AnimationEngine{}.slideTo(order[i], positions[i]);
+        } else {
+            order[i]->move(positions[i]);
+        }
     }
 }
 
