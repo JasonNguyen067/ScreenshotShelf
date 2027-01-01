@@ -29,6 +29,7 @@ qt_add_executable(ScreenshotShelf MACOSX_BUNDLE
     src/manager/ScreenshotManager.cpp
     src/layout/LayoutEngine.cpp
     src/macos/FileDrag.mm
+    src/macos/NativeMenu.mm
     src/macos/NativeWindow.mm
 )
 

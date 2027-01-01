@@ -12,6 +12,7 @@
 #include "config/AppConfig.hpp"
 #include "model/Screenshot.hpp"
 
+class QMenu;
 class QPushButton;
 
 class ScreenshotWindow final : public QWidget {
@@ -39,14 +40,22 @@ protected:
     void showEvent(QShowEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
 
 private:
     void configureWindow();
     void showImage(const QImage& image, int cardSize);
     void addButtons();
+    void addMenu();
+    void showMenu();
+    void copyImage();
+    void saveAs();
+    void moveToTrash();
     void updateHover();
     void startLifetimeTimer(std::chrono::milliseconds lifetime);
     void startCountdown();
+    std::chrono::milliseconds pauseCountdown();
+    void resumeCountdown(std::chrono::milliseconds remaining);
     void startDrag();
     void finishDrag(bool accepted, ScreenshotState before, std::chrono::milliseconds remaining);
     bool transitionTo(ScreenshotState next);
@@ -60,4 +69,5 @@ private:
     QTimer hoverTimer_;
     QPushButton* closeButton_{nullptr};
     QPushButton* pinButton_{nullptr};
+    QMenu* menu_{nullptr};
 };

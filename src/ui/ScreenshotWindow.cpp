@@ -1,11 +1,19 @@
 #include "ui/ScreenshotWindow.hpp"
 #include "macos/FileDrag.hpp"
+#include "macos/NativeMenu.hpp"
 #include "macos/NativeWindow.hpp"
+#include "ui/MessageWindow.hpp"
 #include <QApplication>
+#include <QClipboard>
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QLabel>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QPointer>
 #include <QPushButton>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QDebug>
 #include <QCursor>
@@ -19,6 +27,7 @@ ScreenshotWindow::ScreenshotWindow(const QString& path, const QImage& image, con
     configureWindow();
     showImage(image, config.cardSize);
     addButtons();
+    addMenu();
     startLifetimeTimer(config.lifetime);
 }
 
@@ -171,6 +180,10 @@ void ScreenshotWindow::mousePressEvent(QMouseEvent* event) {
 
 // Qt calls this while the mouse moves with a button held down.
 void ScreenshotWindow::mouseMoveEvent(QMouseEvent* event) {
+    if (!(event->buttons() & Qt::LeftButton)) {
+        return;
+    }
+
     const QPoint moved = event->pos() - pressPosition_;
     if (moved.manhattanLength() < QApplication::startDragDistance()) {
         return;
@@ -181,12 +194,10 @@ void ScreenshotWindow::mouseMoveEvent(QMouseEvent* event) {
 
 void ScreenshotWindow::startDrag() {
     const ScreenshotState before = state_;
-    const std::chrono::milliseconds remaining = lifetimeTimer_.remainingTimeAsDuration();
-
     if (!transitionTo(ScreenshotState::Dragging)) {
         return;
     }
-    lifetimeTimer_.stop();
+    const std::chrono::milliseconds remaining = pauseCountdown();
 
     // This waits here until the mouse is released, while the app keeps running.
     const QPointer<ScreenshotWindow> self(this);
@@ -206,9 +217,88 @@ void ScreenshotWindow::finishDrag(bool accepted, ScreenshotState before, std::ch
 
     // Missed: go back to being visible or pinned.
     transitionTo(before);
+    resumeCountdown(remaining);
+}
 
-    // A visible card carries on with the time it had left, but at least 3 seconds.
-    if (before == ScreenshotState::Visible && lifetime_.count() > 0) {
+std::chrono::milliseconds ScreenshotWindow::pauseCountdown() {
+    const std::chrono::milliseconds remaining = lifetimeTimer_.remainingTimeAsDuration();
+    lifetimeTimer_.stop();
+    return remaining;
+}
+
+// A visible card carries on with the time it had left, but at least 3 seconds.
+void ScreenshotWindow::resumeCountdown(std::chrono::milliseconds remaining) {
+    if (state_ == ScreenshotState::Visible && lifetime_.count() > 0) {
         lifetimeTimer_.start(std::max(remaining, std::chrono::milliseconds{3000}));
     }
+}
+
+void ScreenshotWindow::addMenu() {
+    menu_ = new QMenu(this);
+    menu_->addAction("Copy", this, &ScreenshotWindow::copyImage);
+    menu_->addAction("Save As…", this, &ScreenshotWindow::saveAs);
+    menu_->addSeparator();
+    menu_->addAction("Move to Trash", this, &ScreenshotWindow::moveToTrash);
+}
+
+// Open the menu when the right button is let go, not pressed. A Mac menu keeps the
+// release for itself, and Qt would think the button was still down and ignore clicks.
+void ScreenshotWindow::mouseReleaseEvent(QMouseEvent* event) {
+    if (event->button() == Qt::RightButton) {
+        QTimer::singleShot(0, this, &ScreenshotWindow::showMenu);
+    }
+}
+
+// The card can't expire while its menu is open.
+void ScreenshotWindow::showMenu() {
+    const QPointer<ScreenshotWindow> self(this);
+    const std::chrono::milliseconds remaining = pauseCountdown();
+    macos::popUpMenu(*menu_);
+    if (self != nullptr) {
+        resumeCountdown(remaining);
+    }
+}
+
+void ScreenshotWindow::copyImage() {
+    const QImage image(path_);  // the full-size file, not the small picture on the card
+    if (image.isNull()) {
+        (new MessageWindow("Couldn't copy it.\nThe screenshot file isn't there any more."))->show();
+        return;
+    }
+
+    QApplication::clipboard()->setImage(image);
+}
+
+void ScreenshotWindow::saveAs() {
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString suggestion = folder + "/" + QFileInfo(path_).fileName();
+
+    const QPointer<ScreenshotWindow> self(this);
+    const std::chrono::milliseconds remaining = pauseCountdown();
+    macos::activateApp();
+    const QString target = QFileDialog::getSaveFileName(nullptr, "Save Screenshot As", suggestion);
+    if (self == nullptr) {
+        return;
+    }
+    resumeCountdown(remaining);
+
+    // Empty means they pressed Cancel. Never replace the file with itself.
+    if (target.isEmpty() || QFileInfo(target) == QFileInfo(path_)) {
+        return;
+    }
+
+    // The save window has already asked about replacing, and copy() won't overwrite.
+    QFile::remove(target);
+    if (!QFile::copy(path_, target)) {
+        (new MessageWindow("Couldn't save the screenshot there."))->show();
+    }
+}
+
+void ScreenshotWindow::moveToTrash() {
+    if (!QFile::moveToTrash(path_)) {
+        (new MessageWindow("Couldn't move the screenshot to the Trash."))->show();
+        return;
+    }
+
+    dismiss();
 }
