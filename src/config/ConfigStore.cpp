@@ -12,6 +12,7 @@ constexpr const char* kMargin = "margin";
 constexpr const char* kStackSpacing = "stackSpacing";
 constexpr const char* kCardSize = "cardSize";
 constexpr const char* kPaused = "paused";
+constexpr const char* kClearPinned = "clearPinned";
 
 }
 
@@ -32,6 +33,7 @@ AppConfig ConfigStore::load() const {
     config.stackSpacing = settings.value(kStackSpacing, defaults.stackSpacing).toInt();
     config.cardSize = settings.value(kCardSize, defaults.cardSize).toInt();
     config.paused = settings.value(kPaused, defaults.paused).toBool();
+    config.clearPinned = settings.value(kClearPinned, defaults.clearPinned).toBool();
 
     return config;
 }
@@ -47,4 +49,5 @@ void ConfigStore::save(const AppConfig& config) const {
     settings.setValue(kStackSpacing, config.stackSpacing);
     settings.setValue(kCardSize, config.cardSize);
     settings.setValue(kPaused, config.paused);
+    settings.setValue(kClearPinned, config.clearPinned);
 }

@@ -1,5 +1,6 @@
 #include "ui/SettingsWindow.hpp"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
 #include <QGuiApplication>
@@ -50,12 +51,16 @@ SettingsWindow::SettingsWindow(AppConfig& config, const ConfigStore& store, QWid
     placement->addItem("Center", toInt(Placement::Center));
     placement->setCurrentIndex(placement->findData(toInt(config_.placement)));
 
+    auto* clearPinned = new QCheckBox("Clear all also closes pinned cards", this);
+    clearPinned->setChecked(config_.clearPinned);
+
     auto* form = new QFormLayout(this);
     form->addRow("Lifetime", lifetime);
     form->addRow("Card size", cardSize);
     form->addRow("Margin", margin);
     form->addRow("Max visible", maxVisible_);
     form->addRow("Placement", placement);
+    form->addRow(clearPinned);
     form->addRow(fitWarning_);
 
     connect(lifetime, &QSpinBox::valueChanged, this, [this](int seconds) {
@@ -81,6 +86,11 @@ SettingsWindow::SettingsWindow(AppConfig& config, const ConfigStore& store, QWid
         config_.placement = placementFromInt(placement->itemData(index).toInt(), config_.placement);
         store_.save(config_);
         updateFitLimit();
+    });
+
+    connect(clearPinned, &QCheckBox::toggled, this, [this](bool on) {
+        config_.clearPinned = on;
+        store_.save(config_);
     });
 
     updateFitLimit();

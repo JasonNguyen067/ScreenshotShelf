@@ -52,4 +52,5 @@ struct AppConfig {
     int cardSize{300};
 
     bool paused{false};
+    bool clearPinned{true};  // whether Clear All also closes pinned cards
 };

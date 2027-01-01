@@ -154,11 +154,15 @@ void ScreenshotManager::showNoRoomMessage() {
 }
 
 void ScreenshotManager::clearAll() {
-    // Empty the list first, because dismissing a card changes it.
+    // Go through a copy, because closing a card changes cards_.
     const std::vector<ScreenshotWindow*> cards = cards_;
-    cards_.clear();
 
     for (ScreenshotWindow* card : cards) {
+        if (card->isPinned() && !config_.clearPinned) {
+            continue;
+        }
+
+        std::erase(cards_, card);
         card->dismiss();
     }
 }
