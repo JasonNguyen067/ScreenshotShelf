@@ -35,6 +35,17 @@ int main(int argc, char* argv[]) {
     SettingsWindow settings(config, store);
 
     QMenu menu;
+    menu.addAction("Clear All Cards", &manager, &ScreenshotManager::clearAll);
+
+    QAction* pause = menu.addAction("Pause");
+    pause->setCheckable(true);
+    pause->setChecked(config.paused);
+    QObject::connect(pause, &QAction::toggled, &settings, [&config, &store](bool paused) {
+        config.paused = paused;
+        store.save(config);
+    });
+
+    menu.addSeparator();
     menu.addAction("Settings…", &settings, [&settings] {
         settings.show();
         settings.raise();

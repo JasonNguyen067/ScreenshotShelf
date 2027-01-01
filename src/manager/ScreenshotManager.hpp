@@ -20,6 +20,7 @@ public:
 
 public slots:
     void onScreenshotFound(const QString& path);
+    void clearAll();
 
 private:
     void tryLoad(const QString& path, int attempt);

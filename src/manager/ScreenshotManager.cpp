@@ -27,6 +27,9 @@ ScreenshotManager::ScreenshotManager(const AppConfig& config, QObject* parent)
 
 void ScreenshotManager::onScreenshotFound(const QString& path) {
     qDebug() << "new screenshot:" << path;
+    if (config_.paused) {
+        return;
+    }
     tryLoad(path, 1);
 }
 
@@ -142,4 +145,14 @@ void ScreenshotManager::showNoRoomMessage() {
 
     message_ = new MessageWindow("No room for another card.\nYour screenshot was saved. Unpin a card to make space.");
     message_->show();
+}
+
+void ScreenshotManager::clearAll() {
+    // Empty the list first, because dismissing a card changes it.
+    const std::vector<ScreenshotWindow*> cards = cards_;
+    cards_.clear();
+
+    for (ScreenshotWindow* card : cards) {
+        card->dismiss();
+    }
 }
