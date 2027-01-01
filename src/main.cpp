@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QDebug>
 #include <QIcon>
 #include <QMenu>
 #include <QStandardPaths>
@@ -6,6 +7,7 @@
 #include "watcher/ScreenshotWatcher.hpp"
 #include "config/AppConfig.hpp"
 #include "config/ConfigStore.hpp"
+#include "macos/GlobalHotkey.hpp"
 #include "manager/ScreenshotManager.hpp"
 #include "ui/SettingsWindow.hpp"
 
@@ -32,10 +34,17 @@ int main(int argc, char* argv[]) {
     QObject::connect(&watcher, &ScreenshotWatcher::screenshotFound,
                      &manager, &ScreenshotManager::onScreenshotFound);
 
+    // The same keys work while another app is active.
+    const macos::GlobalHotkey clearHotkey([&manager] { manager.clearAll(); });
+    if (!clearHotkey.isRegistered()) {
+        qWarning() << "couldn't set up Control + Option + X";
+    }
+
     SettingsWindow settings(config, store);
 
     QMenu menu;
-    menu.addAction("Clear All Cards", &manager, &ScreenshotManager::clearAll);
+    QAction* clear = menu.addAction("Clear All Cards", &manager, &ScreenshotManager::clearAll);
+    clear->setShortcut(QKeySequence(Qt::META | Qt::ALT | Qt::Key_X));  // META is Control on a Mac
 
     QAction* pause = menu.addAction("Pause");
     pause->setCheckable(true);

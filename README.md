@@ -19,7 +19,9 @@ macOS.
 - **Pin** a card to keep it on screen, or close it early
 - **Right-click a card** to Copy, Save As, or Move to Trash
 - **Settings** for card size, lifetime, margin, position, and how many cards to show
-- **Pause** and **Clear All Cards** from the menu bar icon
+- **Clear all cards** from any app with Control + Option + X
+- **Pause** new cards from the menu bar icon
+- Cards follow you to every desktop, and show over full-screen apps
 - Clicking a card doesn't take focus from the app you're using
 
 ## More control than the built-in thumbnail
@@ -32,7 +34,7 @@ macOS.
 | How big they are | fixed | 100 to 800 points |
 | Where they appear | bottom right | bottom right, top right, or center |
 | What happens after a missed drag | it goes away | it returns to its place |
-| When to hide them | turn thumbnails off in Options | pause from the menu bar, or clear them all at once |
+| When to hide them | turn thumbnails off in Options | pause from the menu bar, or clear them with a shortcut |
 
 For example, to send four screenshots to someone, take all four and then drag them in one
 by one. There's no need to look for the files on your Desktop.

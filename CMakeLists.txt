@@ -30,6 +30,7 @@ qt_add_executable(ScreenshotShelf MACOSX_BUNDLE
     src/layout/LayoutEngine.cpp
     src/animation/AnimationEngine.cpp
     src/macos/FileDrag.mm
+    src/macos/GlobalHotkey.mm
     src/macos/NativeMenu.mm
     src/macos/NativeWindow.mm
 )
@@ -41,6 +42,7 @@ target_link_libraries(ScreenshotShelf PRIVATE
     Qt6::Gui
     Qt6::Widgets
     "-framework AppKit"
+    "-framework Carbon"
 )
 
 target_compile_options(ScreenshotShelf PRIVATE
