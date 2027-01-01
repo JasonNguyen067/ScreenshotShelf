@@ -24,6 +24,7 @@ MessageWindow::MessageWindow(const QString& text, QWidget* parent)
     setAttribute(Qt::WA_DeleteOnClose);
 
     macos::makeNonActivating(*this);
+    macos::showOnAllDesktops(*this);
 
     auto* label = new QLabel(text, this);
     label->setAlignment(Qt::AlignCenter);

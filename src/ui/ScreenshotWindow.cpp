@@ -48,6 +48,7 @@ void ScreenshotWindow::configureWindow() {
     setAttribute(Qt::WA_DeleteOnClose);
 
     macos::makeNonActivating(*this);
+    macos::showOnAllDesktops(*this);
 }
 
 void ScreenshotWindow::showImage(const QImage& image, int cardSize) {
